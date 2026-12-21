@@ -28,6 +28,10 @@ const P = c.practice, L = c.links, $ = c.pricing;
 
 // Makes text safe to put inside HTML.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+// True when a value has been filled in (no [bracketed] placeholder left).
+// Sections that rely on real data (reviews, star rating, member counts) stay hidden until then,
+// so the live site never shows "[XX]" to a visitor.
+const ready = (s) => s != null && String(s).trim() !== "" && !/\[/.test(String(s));
 const out = (path, html) => {
   const full = new URL("./public/" + path, import.meta.url);
   mkdirSync(new URL(".", full), { recursive: true });
@@ -60,23 +64,29 @@ const head = (title, description, path) => `<!doctype html>
 })}</script>
 </head>`;
 
-const header = `<div class="topbar">Now welcoming members across South Carolina. <a href="/#pricing">See plans</a></div>
+// landing = true on ad landing pages: no menu links, so the only choices are "book" or "call".
+const headerFor = (landing = false) => `<div class="topbar">Now welcoming members across South Carolina. <a href="${landing ? "#pricing" : "/#pricing"}">See plans</a></div>
 <header class="site"><div class="nav">
 <a class="logo" href="/"><img src="/assets/logo.png" alt="Kinora Medical Group" width="88" height="48"></a>
-<nav aria-label="Main"><a href="/#benefits">Why Kinora</a><a href="/#pricing">Pricing</a><a href="/#cities">Locations</a><a href="/shop/">Shop</a><a href="/#faq">FAQ</a></nav>
-<div class="right"><a class="phone" href="${P.phoneLink}" data-track="call">${esc(P.phone)}</a>
-<a class="btn btn-cta" href="/#pricing">Become a member</a></div>
+${landing ? "" : `<nav aria-label="Main"><a href="/#benefits">Why Kinora</a><a href="/#pricing">Pricing</a><a href="/#cities">Locations</a><a href="/shop/">Shop</a><a href="/#faq">FAQ</a></nav>`}
+<div class="right"><a class="phone" href="${P.phoneLink}" data-track="call"><span class="phone-num">${esc(P.phone)}</span><span class="phone-short" aria-hidden="true">Call</span></a>
+<a class="btn btn-cta" href="${L.firstVisit}" data-track="book_first_visit">Book first visit</a></div>
 </div></header>`;
+const header = headerFor();
 
 const footer = `<footer class="site"><div class="wrap">
 <div><div class="name">${esc(P.name)}</div>${esc(P.address)}</div>
 <div>${esc(P.hoursWeekday)}<br>${esc(P.hoursSaturday)}</div>
-<div><a href="${P.phoneLink}" data-track="call">${esc(P.phone)}</a><br>${esc(P.email)}</div>
+<div><a href="${P.phoneLink}" data-track="call">${esc(P.phone)}</a>${ready(P.email) ? "<br>" + esc(P.email) : ""}</div>
 <div>Also offered: <a href="/stemwave/">StemWave pain therapy</a><br><a href="/shop/">Shop</a></div>
 </div></footer>
 <a class="btn btn-cta mobile-cta" href="${L.firstVisit}" data-track="book_first_visit">Book your first visit for ${esc($.firstVisit)}</a>
 </body></html>`;
 
+// Price anchor: only shown once the real monthly price is filled in and is below the
+// national DPC average (about $98.64 a month, State of DPC 2026 survey).
+const monthly = Number(String($.individualMonthly).replace(/[^0-9.]/g, ""));
+const belowAverage = ready($.individualMonthly) && monthly > 0 && monthly < 98;
 const pricingSection = `<section id="pricing" class="section"><div class="wrap">
 <h2 class="center">Try Dr. Clarke for less. Stay because it works.</h2>
 <p class="lead center" style="max-width:640px;margin:12px auto 0">Your first visit and first month are discounted, so it's easy to see if Kinora is right for you.</p>
@@ -95,16 +105,20 @@ const pricingSection = `<section id="pricing" class="section"><div class="wrap">
 <div class="then">Then ${esc($.familyMonthly)} / month</div>
 <p class="muted">Two adults plus kids under 18, all with the same doctor.</p>
 <a class="btn btn-green" href="${L.joinFamily}" data-track="join_membership">Join as a family</a></div>
-</div></div></section>`;
+</div>
+${belowAverage ? `<p class="center muted" style="margin-top:24px">That's less than the national average for direct primary care, about $99 a month.</p>` : ""}
+<p class="center small" style="margin-top:12px;max-width:720px;margin-inline:auto">Not covered by membership: emergency room visits, hospital stays, specialist visits and prescriptions. Cancel anytime.</p>
+</div></section>`;
 
-const reviewsSection = (title) => `<section class="section" style="padding-top:40px"><div class="wrap">
+const realReviews = c.reviews.filter((r) => ready(r.quote) && ready(r.name));
+const reviewsSection = (title) => !realReviews.length ? "" : `<section class="section" style="padding-top:40px"><div class="wrap">
 <h2 style="margin-bottom:32px">${esc(title)}</h2>
-<div class="grid">${c.reviews.map((r) => `<figure class="card" style="margin:0"><blockquote>"${esc(r.quote)}"</blockquote><figcaption class="small">${esc(r.name)}, ${esc(r.city)}</figcaption></figure>`).join("")}</div>
+<div class="grid">${realReviews.map((r) => `<figure class="card" style="margin:0"><blockquote>"${esc(r.quote)}"</blockquote><figcaption class="small">${esc(r.name)}${ready(r.city) ? ", " + esc(r.city) : ""}</figcaption></figure>`).join("")}</div>
 </div></section>`;
 
 const faqSection = `<section id="faq" class="section" style="padding-top:40px"><div class="wrap" style="max-width:860px">
 <h2 style="margin-bottom:24px">Questions, answered</h2>
-${c.faq.map((f, i) => `<details${i === 0 ? " open" : ""}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("\n")}
+${c.faq.filter((f) => ready(f.q) && ready(f.a)).map((f, i) => `<details${i === 0 ? " open" : ""}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("\n")}
 </div></section>`;
 
 const finalCta = (line) => `<section class="final"><div class="wrap section" style="max-width:1000px">
@@ -113,7 +127,7 @@ const finalCta = (line) => `<section class="final"><div class="wrap section" sty
 <a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a>
 </div></section>`;
 
-const cityCards = c.cities.map((x) => `<a class="city${x.home ? " home" : ""}" href="/${x.slug}/"><b>${esc(x.name)}</b><span>${esc(x.home ? "Home office" : x.region)} · ${esc(x.members)} members</span></a>`).join("\n");
+const cityCards = c.cities.map((x) => `<a class="city${x.home ? " home" : ""}" href="/${x.slug}/"><b>${esc(x.name)}</b><span>${esc(x.home ? "Home office" : x.region)}</span></a>`).join("\n");
 
 // ---------- Homepage ----------
 out("index.html", `${head(
@@ -126,17 +140,18 @@ ${header}
 <main>
 <section class="hero"><div class="wrap row">
 <div>
+<div class="hero-byline"><img src="/assets/dr-clarke.jpg" alt="" width="48" height="48"><span><b>Dr. Marlon Clarke, MD</b><br>Your doctor at Kinora</span></div>
 <span class="pill">Direct primary care for all of South Carolina</span>
 <h1>Your own doctor. Text them anytime. One flat monthly fee.</h1>
 <p class="lead">Dr. Marlon Clarke gives his members same-day visits, his direct number, and no surprise bills. No insurance required. Patients from Greenville to Charleston already trust him.</p>
 <div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Book your first visit for ${esc($.firstVisit)}</a><a href="#how" style="font-weight:600">How it works</a></div>
-<p class="small" style="margin-top:16px">Enroll online in minutes. Questions? Call ${esc(P.phone)}.</p>
+<p class="small" style="margin-top:16px">No insurance needed. Book online in minutes, or call ${esc(P.phone)}.</p>
 </div>
 <div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="880" fetchpriority="high">
-<div class="msg" aria-hidden="true"><div class="small">Message from Dr. Clarke · 2:14 PM</div><div class="bubble">Saw your labs, everything looks good. Swing by at 4 if you want to talk through it.</div></div></div>
+<div class="msg" aria-hidden="true"><div class="small">Example member message</div><div class="bubble">Saw your labs, everything looks good. Swing by at 4 if you want to talk through it.</div></div></div>
 </div></section>
 
-<section class="trust"><div class="wrap"><span>Led by ${esc(P.doctor)}, former ICU physician</span><span>Open Mon to Fri 9 to 6, Sat 9 to 2</span><span>In person in Columbia, virtual statewide</span><span>${esc(P.googleRating)}</span></div></section>
+<section class="trust"><div class="wrap"><span>Led by ${esc(P.doctor)}, former ICU physician</span><span>Open Mon to Fri 9 to 6, Sat 9 to 2</span><span>In person in Columbia, virtual statewide</span>${ready(P.googleRating) ? `<span>${esc(P.googleRating)}</span>` : ""}</div></section>
 
 <section class="section"><div class="wrap row">
 <img class="photo" src="/assets/exam-room.jpg" alt="Kinora exam room in Columbia" style="aspect-ratio:1/1;max-width:460px" loading="lazy">
@@ -185,7 +200,7 @@ ${pricingSection}
 <div style="flex:1 1 520px"><div class="eyebrow">One doctor, the whole state</div>
 <h2 style="margin:10px 0 12px">Dr. Clarke's patients live all over South Carolina</h2>
 <p class="lead">From the Upstate to the Lowcountry, members see him in person in Columbia or virtually from home. Find your city.</p></div>
-<div class="stats" style="flex:0 1 auto"><div><div class="n">${esc(c.stats.citiesServed)}</div><div class="muted">SC cities served</div></div><div><div class="n">${esc(c.stats.members)}</div><div class="muted">members statewide</div></div></div>
+${ready(c.stats.citiesServed) && ready(c.stats.members) ? `<div class="stats" style="flex:0 1 auto"><div><div class="n">${esc(c.stats.citiesServed)}</div><div class="muted">SC cities served</div></div><div><div class="n">${esc(c.stats.members)}</div><div class="muted">members statewide</div></div></div>` : ""}
 </div>
 <div class="city-grid">${cityCards}</div>
 <p style="margin-top:28px" class="muted">Don't see your town? <a href="#pricing" style="font-weight:600">You can still join from anywhere in SC.</a></p>
@@ -206,13 +221,14 @@ for (const city of c.cities) {
     `/${city.slug}/`
   )}
 <body data-city="${esc(city.slug)}">
-${header}
+${headerFor(true)}
 <main>
 <section class="hero"><div class="wrap row">
 <div>
+<div class="hero-byline"><img src="/assets/dr-clarke.jpg" alt="" width="48" height="48"><span><b>Dr. Marlon Clarke, MD</b><br>Your doctor at Kinora</span></div>
 <span class="pill">For ${esc(city.nearby)}</span>
 <h1>${esc(city.name)}, meet your new doctor. Your first visit is ${esc($.firstVisit)}.</h1>
-<p class="lead">Dr. Marlon Clarke already cares for ${esc(city.members)} members in the ${esc(city.region)}. Text him directly, ${far ? "get seen fast by video" : "get seen same day in our downtown office"}, and pay one flat monthly fee after your first visit.</p>
+<p class="lead">Dr. Marlon Clarke already cares for patients across the ${esc(city.region)}. Text him directly, ${far ? "get seen fast by video" : "get seen same day in our downtown office"}, and pay one flat monthly fee after your first visit.</p>
 <div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a><a href="${P.phoneLink}" data-track="call" style="font-weight:600">or call ${esc(P.phone)}</a></div>
 <p class="small" style="margin-top:16px">No insurance needed.</p>
 </div>

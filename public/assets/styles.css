@@ -115,3 +115,21 @@ footer.site .name{font-family:var(--serif);font-size:20px;color:var(--cream);mar
 }
 .shop-slot{min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;border-style:dashed}
 @media (max-width:700px){.hero-photo .photo{aspect-ratio:1/1;object-position:top}}
+
+/* Phone: show "Call" as a tap target on small screens (ad visitors often want to call) */
+.phone-short{display:none}
+@media (max-width:860px){
+  .nav .phone{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--green);border-radius:999px}
+  .phone-num{display:none}.phone-short{display:inline}
+  .nav{flex-wrap:nowrap}
+  .nav .btn{padding:12px 18px}
+}
+/* Cities: two per row on phones so the list doesn't take several screens */
+@media (max-width:700px){.city-grid{grid-template-columns:1fr 1fr;gap:10px}.city{padding:14px}.city b{font-size:17px}}
+/* Phones: the big photo sits below the fold, so show Dr. Clarke's face at the top of the hero */
+.hero-byline{display:none}
+@media (max-width:700px){
+  .hero-byline{display:flex;gap:12px;align-items:center;margin-bottom:16px;font-size:14px;color:var(--soft);line-height:1.3}
+  .hero-byline img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;background:var(--sage)}
+  .hero-byline b{color:var(--ink)}
+}
