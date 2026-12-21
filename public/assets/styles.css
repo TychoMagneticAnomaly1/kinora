@@ -1,8 +1,8 @@
-/* Kinora site styles. Colors are defined once here; change them to restyle the whole site. */
+/* Kinora site styles. Palette matches the logo (navy + teal); --green holds the navy brand color. Colors are defined once here; change them to restyle the whole site. */
 :root{
-  --ink:#14271F; --green:#1F4A3B; --mint:#E4EDE7; --sage:#DCE5DF;
-  --cream:#F7F5EF; --line:#E3DFD3; --muted:#3B4A43; --soft:#55645C;
-  --cta:#B0560F; /* warm copper: action buttons only */ --onCta:#fff; --line2:#D8D3C5; --ruleDark:#2E4A3E; --peach:#F3C9A8; --onDark:#C9D6CF;
+  --ink:#0F2238; --green:#17375E; --mint:#E6F3F2; --sage:#D3E9E7;
+  --cream:#F8FAFA; --line:#E0E7E8; --muted:#394955; --soft:#56656F;
+  --cta:#1D7674; /* logo teal: action buttons only */ --onCta:#FFFFFF; --line2:#D2DCDE; --ruleDark:#26405E; --peach:#9FDCD7; --onDark:#C2D0DC;
   --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -138,3 +138,4 @@ footer.site .name{font-family:var(--serif);font-size:20px;color:var(--cream);mar
 .offer .btn-cta,.final .btn-cta,.dark .btn-cta{background:var(--peach);color:var(--ink)}
 .offer .btn-cta:hover,.final .btn-cta:hover,.dark .btn-cta:hover{color:var(--ink)}
 .gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.gallery .photo{aspect-ratio:1/1}
+@media (max-width:860px){.logo img{height:34px}.nav .btn{white-space:nowrap;padding:12px 16px}.nav .right{gap:8px}}

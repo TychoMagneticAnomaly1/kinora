@@ -266,7 +266,7 @@ ${shopReady ? `<div id="shopify-collection"></div>
 <script>
 ShopifyBuy.UI.onReady(ShopifyBuy.buildClient({ domain: ${JSON.stringify(S.shopifyDomain)}, storefrontAccessToken: ${JSON.stringify(S.shopifyStorefrontToken)} }))
   .then(function (ui) { ui.createComponent("collection", { id: ${JSON.stringify(S.collectionId)}, node: document.getElementById("shopify-collection"),
-    options: { product: { styles: { button: { "background-color": "#B9501A", "border-radius": "999px" } } } } }); });
+    options: { product: { styles: { button: { "background-color": "#1D7674", "border-radius": "999px" } } } } }); });
 </script>` : `<div class="card shop-slot"><p class="muted">Products will appear here once the Shopify store is connected.<br>(Add the Shopify domain, Storefront token and collection ID in content.json.)</p></div>`}
 </div></main>
 ${footer}`);
