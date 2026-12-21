@@ -67,7 +67,7 @@ const head = (title, description, path) => `<!doctype html>
 // landing = true on ad landing pages: no menu links, so the only choices are "book" or "call".
 const headerFor = (landing = false) => `<div class="topbar">Now welcoming members across South Carolina. <a href="${landing ? "#pricing" : "/#pricing"}">See plans</a></div>
 <header class="site"><div class="nav">
-<a class="logo" href="/"><img src="/assets/logo.png" alt="Kinora Medical Group" width="88" height="48"></a>
+<a class="logo" href="/"><img src="/assets/logo.png" alt="Kinora Medical Group" width="363" height="130"></a>
 ${landing ? "" : `<nav aria-label="Main"><a href="/#benefits">Why Kinora</a><a href="/#pricing">Pricing</a><a href="/#cities">Locations</a><a href="/shop/">Shop</a><a href="/#faq">FAQ</a></nav>`}
 <div class="right"><a class="phone" href="${P.phoneLink}" data-track="call"><span class="phone-num">${esc(P.phone)}</span><span class="phone-short" aria-hidden="true">Call</span></a>
 <a class="btn btn-cta" href="${L.firstVisit}" data-track="book_first_visit">Book first visit</a></div>
@@ -147,7 +147,7 @@ ${header}
 <div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Book your first visit for ${esc($.firstVisit)}</a><a href="#how" style="font-weight:600">How it works</a></div>
 <p class="small" style="margin-top:16px">No insurance needed. Book online in minutes, or call ${esc(P.phone)}.</p>
 </div>
-<div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="880" fetchpriority="high">
+<div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="701" fetchpriority="high">
 <div class="msg" aria-hidden="true"><div class="small">Example member message</div><div class="bubble">Saw your labs, everything looks good. Swing by at 4 if you want to talk through it.</div></div></div>
 </div></section>
 
@@ -232,7 +232,7 @@ ${headerFor(true)}
 <div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a><a href="${P.phoneLink}" data-track="call" style="font-weight:600">or call ${esc(P.phone)}</a></div>
 <p class="small" style="margin-top:16px">No insurance needed.</p>
 </div>
-<div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="880" fetchpriority="high"></div>
+<div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="701" fetchpriority="high"></div>
 </div></section>
 
 <section class="trust"><div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;padding-block:56px">
@@ -240,6 +240,8 @@ ${headerFor(true)}
 <div><h3>A doctor who answers</h3><p class="muted">Message Dr. Clarke directly, not a call center.</p></div>
 <div><h3>One flat fee</h3><p class="muted">After your first visit, membership is ${esc($.individualMonthly)} a month, with your first month at ${esc($.individualFirstMonth)}.</p></div>
 </div></section>
+${far ? "" : `<section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:24px">Our downtown Columbia office</h2>
+<div class="gallery"><img class="photo" src="/assets/exam-room.jpg" alt="Exam room at Kinora's Columbia office" loading="lazy"><img class="photo" src="/assets/office-1.jpg" alt="Inside Kinora's Columbia office" loading="lazy"><img class="photo" src="/assets/office-2.jpg" alt="Inside Kinora's Columbia office" loading="lazy"></div></div></section>`}
 
 ${pricingSection}
 ${reviewsSection(`What members near ${city.name} say`)}
