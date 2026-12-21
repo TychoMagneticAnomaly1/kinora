@@ -107,7 +107,7 @@ const pricingSection = `<section id="pricing" class="section"><div class="wrap">
 <a class="btn btn-green" href="${L.joinFamily}" data-track="join_membership">Join as a family</a></div>
 </div>
 ${belowAverage ? `<p class="center muted" style="margin-top:24px">That's less than the national average for direct primary care, about $99 a month.</p>` : ""}
-<p class="center small" style="margin-top:12px;max-width:720px;margin-inline:auto">Not covered by membership: emergency room visits, hospital stays, specialist visits and prescriptions. Cancel anytime.</p>
+<p class="center small" style="margin-top:12px;max-width:720px;margin-inline:auto">Not covered by membership: emergency room visits, hospital stays, specialist visits and prescriptions.</p>
 </div></section>`;
 
 const realReviews = c.reviews.filter((r) => ready(r.quote) && ready(r.name));

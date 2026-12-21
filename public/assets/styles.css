@@ -2,7 +2,7 @@
 :root{
   --ink:#14271F; --green:#1F4A3B; --mint:#E4EDE7; --sage:#DCE5DF;
   --cream:#F7F5EF; --line:#E3DFD3; --muted:#3B4A43; --soft:#55645C;
-  --cta:#B9501A; --peach:#F3C9A8; --onDark:#C9D6CF;
+  --cta:#B0560F; /* warm copper: action buttons only */ --peach:#F3C9A8; --onDark:#C9D6CF;
   --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ p{margin:0}
 .section{padding:88px 0}
 .lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);line-height:1.55}
 .muted{color:var(--muted)} .small{font-size:14px;color:var(--soft)}
-.eyebrow{font-size:14px;font-weight:700;color:var(--cta);letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{font-size:14px;font-weight:700;color:var(--green);letter-spacing:.06em;text-transform:uppercase}
 .pill{display:inline-block;background:var(--mint);color:var(--green);font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 26px;border-radius:999px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:600}
 .btn:hover{filter:brightness(.92)}
@@ -81,7 +81,7 @@ table.compare td:nth-child(2){color:var(--onDark)} table.compare td:nth-child(3)
 .center{text-align:center}
 
 /* Steps */
-.step-n{font-family:var(--serif);font-size:40px;color:var(--cta);font-weight:600}
+.step-n{font-family:var(--serif);font-size:40px;color:var(--green);font-weight:600}
 
 /* Cities */
 .cities{background:var(--mint)}
@@ -133,3 +133,7 @@ footer.site .name{font-family:var(--serif);font-size:20px;color:var(--cream);mar
   .hero-byline img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;background:var(--sage)}
   .hero-byline b{color:var(--ink)}
 }
+
+/* On dark green panels a copper button blends in, so buttons there turn light peach with dark text */
+.offer .btn-cta,.final .btn-cta,.dark .btn-cta{background:var(--peach);color:var(--ink)}
+.offer .btn-cta:hover,.final .btn-cta:hover,.dark .btn-cta:hover{color:var(--ink)}
