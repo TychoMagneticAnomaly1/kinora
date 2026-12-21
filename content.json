@@ -24,31 +24,135 @@
     "familyFirstMonth": "[$59]",
     "familyMonthly": "[$199]"
   },
-  "stats": { "citiesServed": "[XX]+", "members": "[XXX]" },
+  "stats": {
+    "citiesServed": "[XX]+",
+    "members": "[XXX]"
+  },
   "cities": [
-    { "name": "Columbia", "slug": "columbia", "region": "Midlands", "members": "[XX]", "home": true, "nearby": "Columbia, Lexington and Irmo" },
-    { "name": "Charleston", "slug": "charleston", "region": "Lowcountry", "members": "[XX]", "nearby": "Charleston, Mount Pleasant and Summerville" },
-    { "name": "Greenville", "slug": "greenville", "region": "Upstate", "members": "[XX]", "nearby": "Greenville, Greer and Simpsonville" },
-    { "name": "Myrtle Beach", "slug": "myrtle-beach", "region": "Grand Strand", "members": "[XX]", "nearby": "Myrtle Beach, Conway and Surfside" },
-    { "name": "Rock Hill", "slug": "rock-hill", "region": "York County", "members": "[XX]", "nearby": "Rock Hill, Fort Mill and Tega Cay" },
-    { "name": "Spartanburg", "slug": "spartanburg", "region": "Upstate", "members": "[XX]", "nearby": "Spartanburg, Boiling Springs and Duncan" },
-    { "name": "Summerville", "slug": "summerville", "region": "Lowcountry", "members": "[XX]", "nearby": "Summerville, Goose Creek and Ladson" },
-    { "name": "Mount Pleasant", "slug": "mount-pleasant", "region": "Lowcountry", "members": "[XX]", "nearby": "Mount Pleasant, Daniel Island and Isle of Palms" },
-    { "name": "Florence", "slug": "florence", "region": "Pee Dee", "members": "[XX]", "nearby": "Florence, Darlington and Hartsville" },
-    { "name": "Aiken", "slug": "aiken", "region": "Midlands", "members": "[XX]", "nearby": "Aiken, North Augusta and Graniteville" },
-    { "name": "Lexington", "slug": "lexington", "region": "Midlands", "members": "[XX]", "nearby": "Lexington, West Columbia and Chapin" },
-    { "name": "Hilton Head", "slug": "hilton-head", "region": "Lowcountry", "members": "[XX]", "nearby": "Hilton Head, Bluffton and Beaufort" }
+    {
+      "name": "Columbia",
+      "slug": "columbia",
+      "region": "Midlands",
+      "members": "[XX]",
+      "home": true,
+      "nearby": "Columbia, Lexington and Irmo"
+    },
+    {
+      "name": "Charleston",
+      "slug": "charleston",
+      "region": "Lowcountry",
+      "members": "[XX]",
+      "nearby": "Charleston, Mount Pleasant and Summerville"
+    },
+    {
+      "name": "Greenville",
+      "slug": "greenville",
+      "region": "Upstate",
+      "members": "[XX]",
+      "nearby": "Greenville, Greer and Simpsonville"
+    },
+    {
+      "name": "Myrtle Beach",
+      "slug": "myrtle-beach",
+      "region": "Grand Strand",
+      "members": "[XX]",
+      "nearby": "Myrtle Beach, Conway and Surfside"
+    },
+    {
+      "name": "Rock Hill",
+      "slug": "rock-hill",
+      "region": "York County",
+      "members": "[XX]",
+      "nearby": "Rock Hill, Fort Mill and Tega Cay"
+    },
+    {
+      "name": "Spartanburg",
+      "slug": "spartanburg",
+      "region": "Upstate",
+      "members": "[XX]",
+      "nearby": "Spartanburg, Boiling Springs and Duncan"
+    },
+    {
+      "name": "Summerville",
+      "slug": "summerville",
+      "region": "Lowcountry",
+      "members": "[XX]",
+      "nearby": "Summerville, Goose Creek and Ladson"
+    },
+    {
+      "name": "Mount Pleasant",
+      "slug": "mount-pleasant",
+      "region": "Lowcountry",
+      "members": "[XX]",
+      "nearby": "Mount Pleasant, Daniel Island and Isle of Palms"
+    },
+    {
+      "name": "Florence",
+      "slug": "florence",
+      "region": "Pee Dee",
+      "members": "[XX]",
+      "nearby": "Florence, Darlington and Hartsville"
+    },
+    {
+      "name": "Aiken",
+      "slug": "aiken",
+      "region": "Midlands",
+      "members": "[XX]",
+      "nearby": "Aiken, North Augusta and Graniteville"
+    },
+    {
+      "name": "Lexington",
+      "slug": "lexington",
+      "region": "Midlands",
+      "members": "[XX]",
+      "nearby": "Lexington, West Columbia and Chapin"
+    },
+    {
+      "name": "Hilton Head",
+      "slug": "hilton-head",
+      "region": "Lowcountry",
+      "members": "[XX]",
+      "nearby": "Hilton Head, Bluffton and Beaufort"
+    }
   ],
   "reviews": [
-    { "quote": "[Real member quote from Google reviews]", "name": "[First name]", "city": "[City]" },
-    { "quote": "[Real member quote from Google reviews]", "name": "[First name]", "city": "[City]" },
-    { "quote": "[Real member quote from Google reviews]", "name": "[First name]", "city": "[City]" }
+    {
+      "quote": "[Real member quote from Google reviews]",
+      "name": "[First name]",
+      "city": "[City]"
+    },
+    {
+      "quote": "[Real member quote from Google reviews]",
+      "name": "[First name]",
+      "city": "[City]"
+    },
+    {
+      "quote": "[Real member quote from Google reviews]",
+      "name": "[First name]",
+      "city": "[City]"
+    }
   ],
   "faq": [
-    { "q": "Do I need insurance?", "a": "No. Your membership covers your primary care. We still recommend a high-deductible or catastrophic plan for hospital stays and emergencies." },
-    { "q": "I don't live in Columbia. Can I still join?", "a": "Yes. Anyone in South Carolina can join. [Explain how virtual visits and in-person visits work outside Columbia.]" },
-    { "q": "What does the membership include?", "a": "Unlimited visits, direct messaging with your doctor, urgent care priority, minor procedures like joint injections and stitches, and coordination of referrals and imaging." },
-    { "q": "How do I pay?", "a": "[Monthly card payment set up when you enroll online.]" }
+    {
+      "q": "Do I need insurance?",
+      "a": "No. Your membership covers your primary care. We still recommend a high-deductible or catastrophic plan for hospital stays and emergencies."
+    },
+    {
+      "q": "I don't live in Columbia. Can I still join?",
+      "a": "Yes. Anyone in South Carolina can join. Most visits happen by secure video (telehealth) from home, and you can see Dr. Clarke in person at our Columbia office whenever you like."
+    },
+    {
+      "q": "Where do in-person visits happen?",
+      "a": "At our office at 126 S Assembly St in downtown Columbia, Monday to Saturday."
+    },
+    {
+      "q": "What does the membership include?",
+      "a": "Unlimited visits, direct messaging with your doctor, urgent care priority, minor procedures like joint injections and stitches, and coordination of referrals and imaging."
+    },
+    {
+      "q": "How do I pay?",
+      "a": "[Monthly card payment set up when you enroll online.]"
+    }
   ],
   "shop": {
     "intro": "Products recommended by Dr. Clarke, shipped to your door anywhere in South Carolina.",
