@@ -1,6 +1,6 @@
 {
   // Cloudflare config. "assets" tells Cloudflare to serve the files in ./public as the website.
-  "name": "kinora-site",
+  "name": "kinora",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
