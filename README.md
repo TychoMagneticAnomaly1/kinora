@@ -24,3 +24,8 @@ Saving a change to this repository makes Cloudflare rebuild and publish the site
 ## Ad landing pages
 Each city has its own page, e.g. `/charleston/`. Point each city's ads at its page and add UTM tags,
 e.g. `https://www.kinoramedical.com/charleston/?utm_source=facebook&utm_campaign=charleston-winter`.
+
+## Booking assistant
+The `assistant/` folder holds the AI assistant that answers patient texts and emails through Spruce Health
+and sends them to the Zocdoc booking link. It runs on Google Cloud, not Cloudflare, because it handles
+patient messages. Setup steps are in `assistant/README.md`.
