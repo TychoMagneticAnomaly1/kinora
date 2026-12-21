@@ -1,0 +1,7 @@
+# Old Wix addresses -> new pages (so old links and Google results keep working)
+/about-us        /#benefits   301
+/membership-plans /#pricing   301
+/services        /#benefits   301
+/contact         /#faq        301
+/book-online     /#pricing    301
+/blog            /            302
