@@ -113,7 +113,7 @@ const finalCta = (line) => `<section class="final"><div class="wrap section" sty
 <a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a>
 </div></section>`;
 
-const cityCards = c.cities.map((x) => `<a class="city${x.home ? " home" : ""}" href="/${x.slug}/"><b>${esc(x.name)}</b><span>${esc(x.home ? "Home office" : x.region)} · ${esc(x.members)} members</span></a>`).join("\n");
+const cityCards = c.cities.map((x) => `<a class="city${x.home ? " home" : ""}" href="/${x.slug}/"><b>${esc(x.name)}</b><span>${esc(x.home ? "Home office" : x.region)}</span></a>`).join("\n");
 
 // ---------- Homepage ----------
 out("index.html", `${head(
@@ -212,7 +212,7 @@ ${header}
 <div>
 <span class="pill">For ${esc(city.nearby)}</span>
 <h1>${esc(city.name)}, meet your new doctor. Your first visit is ${esc($.firstVisit)}.</h1>
-<p class="lead">Dr. Marlon Clarke already cares for ${esc(city.members)} members in the ${esc(city.region)}. Text him directly, ${far ? "get seen fast by video" : "get seen same day in our downtown office"}, and pay one flat monthly fee after your first visit.</p>
+<p class="lead">Dr. Marlon Clarke already cares for patients across the ${esc(city.region)}. Text him directly, ${far ? "get seen fast by video" : "get seen same day in our downtown office"}, and pay one flat monthly fee after your first visit.</p>
 <div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a><a href="${P.phoneLink}" data-track="call" style="font-weight:600">or call ${esc(P.phone)}</a></div>
 <p class="small" style="margin-top:16px">No insurance needed.</p>
 </div>
