@@ -17,8 +17,8 @@
     "firstVisit": "https://www.zocdoc.com/booking-link/doctor/marlon-clarke-md-773966"
   },
   "pricing": {
-    "firstVisit": "[$49]",
-    "regularVisit": "$145",
+    "firstVisit": "$99",
+    "regularVisit": "$150",
     "individualFirstMonth": "[$29]",
     "individualMonthly": "[$89]",
     "familyFirstMonth": "[$59]",
@@ -123,15 +123,15 @@
   "faq": [
     {
       "q": "Do I need insurance?",
-      "a": "No. Your membership covers your primary care. We still recommend a high-deductible or catastrophic plan for hospital stays and emergencies."
+      "a": "No. You pay Kinora directly for your primary care, so there are no copays or claims. We still recommend a high-deductible or catastrophic plan for hospital stays and emergencies."
     },
     {
       "q": "Can I pay with my HSA?",
       "a": "[Confirm with your accountant first, then write: Yes. Starting in 2026, direct primary care memberships up to $150 a month for one person or $300 for a family can be paid with HSA funds.] This question stays hidden on the site until the brackets are removed."
     },
     {
-      "q": "I don't live in Columbia. Can I still join?",
-      "a": "Yes. Anyone in South Carolina can join. Most visits happen by secure video (telehealth) from home, and you can see Dr. Clarke in person at our Columbia office whenever you like."
+      "q": "I don't live in Columbia. Can I still be a patient?",
+      "a": "Yes. Anyone in South Carolina can. Most visits happen by phone from home, and you can see Dr. Clarke in person at our Columbia office whenever you like."
     },
     {
       "q": "Where do in-person visits happen?",
@@ -139,7 +139,8 @@
     },
     {
       "q": "What does the membership include?",
-      "a": "Unlimited visits, direct messaging with your doctor, urgent care priority, minor procedures like joint injections and stitches, and coordination of referrals and imaging."
+      "a": "Unlimited visits, direct messaging with your doctor, urgent care priority, minor procedures like joint injections and stitches, and coordination of referrals and imaging.",
+      "membership": true
     },
     {
       "q": "How do I pay?",
