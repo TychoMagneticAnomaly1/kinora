@@ -3,6 +3,7 @@
 // Cloudflare runs this automatically every time a change is saved.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { mapWidth, mapHeight, toMap, outline, counties } from "./sc-map.mjs";
 
 // Photos: copied once from the old Wix site if they aren't in public/assets yet.
 // To change a photo, just replace the file in public/assets (same name).
@@ -27,7 +28,7 @@ const c = JSON.parse(readFileSync(new URL("./content.json", import.meta.url), "u
 const P = c.practice, L = c.links, $ = c.pricing;
 
 // Makes text safe to put inside HTML.
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#8217;" })[ch]);
 // True when a value has been filled in (no [bracketed] placeholder left).
 // Sections that rely on real data (reviews, star rating, member counts) stay hidden until then,
 // so the live site never shows "[XX]" to a visitor.
@@ -41,24 +42,30 @@ const out = (path, html) => {
   writeFileSync(full, html);
 };
 
+const S = c.shop;
+// The Shop link appears in the menu only once a Shopify store is connected in content.json.
+const shopReady = Boolean(S.shopifyDomain && S.shopifyStorefrontToken && S.collectionId);
+const home = c.cities.find((x) => x.home);
+const directions = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(P.name + ", " + P.address);
+
 // ---------- Shared pieces ----------
-const head = (title, description, path) => `<!doctype html>
+const head = (title, description, path, { noindex = false } = {}) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="https://www.kinoramedical.com${path}">
+${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="https://www.kinoramedical.com${path}">`}
+<meta name="theme-color" content="#13325A">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="https://www.kinoramedical.com/assets/dr-clarke.jpg">
 <link rel="icon" href="/assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css">
 <script defer src="/assets/tracking.js"></script>
+<script defer src="/assets/site.js"></script>
 <script type="application/ld+json">${JSON.stringify({
   "@context": "https://schema.org", "@type": "MedicalClinic", name: P.name,
   telephone: P.phone, url: "https://www.kinoramedical.com",
@@ -67,77 +74,139 @@ const head = (title, description, path) => `<!doctype html>
 })}</script>
 </head>`;
 
-// landing = true on ad landing pages: no menu links, so the only choices are "book" or "call".
-const headerFor = (landing = false) => `<div class="topbar">Now welcoming ${M("members", "patients")} across South Carolina. <a href="${landing ? "#pricing" : "/#pricing"}">See plans</a></div>
-<header class="site"><div class="nav">
+// Buttons and links that book or call. The data-track names feed the ad tracking, so keep them.
+const book = (text, { style = "primary", track = "book_first_visit" } = {}) =>
+  `<a class="btn btn-${style}" href="${L.firstVisit}" data-track="${track}">${esc(text)}</a>`;
+const call = (text = "Call " + P.phone, cls = "link") => `<a class="${cls}" href="${P.phoneLink}" data-track="call">${esc(text)}</a>`;
+
+const menu = [
+  ["/#how", "How it works"], ["/#cities", "Cities"], ["/#benefits", "Care"], ["/#pricing", "Prices"],
+  ["/stemwave/", "StemWave"], ...(shopReady ? [["/shop/", "Shop"]] : []), ["/#faq", "Questions"],
+];
+const menuLinks = menu.map(([href, text]) => `<a href="${href}">${text}</a>`).join("");
+
+// landing = true on ad landing pages: no menu, so the only choices are "book" or "call".
+const headerFor = (landing = false) => `<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
 <a class="logo" href="/"><img src="/assets/logo.png" alt="Kinora Medical Group" width="363" height="130"></a>
-${landing ? "" : `<nav aria-label="Main"><a href="/#benefits">Why Kinora</a><a href="/#pricing">Pricing</a><a href="/#cities">Locations</a><a href="/shop/">Shop</a><a href="/#faq">FAQ</a></nav>`}
-<div class="right"><a class="phone" href="${P.phoneLink}" data-track="call"><span class="phone-num">${esc(P.phone)}</span><span class="phone-short" aria-hidden="true">Call</span></a>
-<a class="btn btn-cta" href="${L.firstVisit}" data-track="book_first_visit">Book first visit</a></div>
+${landing ? "" : `<nav class="menu-wide" aria-label="Main">${menuLinks}</nav>`}
+<div class="bar-actions">${call(P.phone, "phone")}${book("Book first visit")}</div>
+${landing ? "" : `<details class="menu-small"><summary>Menu</summary><nav aria-label="Main, small screens">${menuLinks}</nav></details>`}
 </div></header>`;
 const header = headerFor();
 
-const footer = `<footer class="site"><div class="wrap">
-<div><div class="name">${esc(P.name)}</div>${esc(P.address)}</div>
-<div>${esc(P.hoursWeekday)}<br>${esc(P.hoursSaturday)}</div>
-<div><a href="${P.phoneLink}" data-track="call">${esc(P.phone)}</a>${ready(P.email) ? "<br>" + esc(P.email) : ""}</div>
-<div>Also offered: <a href="/stemwave/">StemWave pain therapy</a><br><a href="/shop/">Shop</a></div>
-</div></footer>
-<a class="btn btn-cta mobile-cta" href="${L.firstVisit}" data-track="book_first_visit">Book your first visit for ${esc($.firstVisit)}</a>
-</body></html>`;
+// The closing section and the footer share one navy ground: book, then how to find us.
+const closing = (title) => `<section class="visit" id="visit"><div class="wrap split">
+<div><h2>${esc(title)}</h2>
+<p class="lead">${esc($.firstVisit)} for the first visit, ${M("then membership from " + esc($.individualMonthly) + " a month", "then " + esc($.regularVisit) + " a visit")}. No insurance needed.</p>
+<div class="actions">${book("Book your first visit", { style: "light" })}${call()}</div></div>
+<dl class="facts">
+<div><dt>Office</dt><dd>${esc(P.address)}<br><a href="${directions}">Get directions</a></dd></div>
+<div><dt>Hours</dt><dd>${esc(P.hoursWeekday)}<br>${esc(P.hoursSaturday)}</dd></div>
+<div><dt>Phone</dt><dd>${call(P.phone)}${ready(P.email) ? `<br><a href="mailto:${esc(P.email)}">${esc(P.email)}</a>` : ""}</dd></div>
+</dl>
+</div></section>`;
 
+const footerFor = (landing = false) => `<footer class="site"><div class="wrap">
+<p>${esc(P.name)}</p>
+${landing ? "" : `<nav aria-label="Footer">${menuLinks}</nav>`}
+<p>In an emergency, call 911.</p>
+</div></footer>
+<div class="phone-bar">${call("Call", "btn btn-quiet")}${book("Book first visit")}</div>
+</body></html>`;
+const footer = footerFor();
+
+const hero = ({ title, text, action }) => `<section class="hero"><div class="wrap">
+<div class="hero-text">
+<h1>${esc(title)}</h1>
+<p class="lead">${esc(text)}</p>
+<div class="actions">${book(action)}${call()}</div>
+</div>
+<figure class="hero-photo"><img src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke, smiling, in black scrubs with a stethoscope" width="704" height="701" fetchpriority="high">
+<figcaption><b>${esc(P.doctor)}</b><span>Former ICU physician, founder of Kinora</span></figcaption></figure>
+</div></section>`;
+
+// ---------- Map of South Carolina ----------
+// Each line runs from the Columbia office to a city, like a phone call.
+// The map repeats the city list next to it, so it is hidden from screen readers and the Tab key.
+const [homeX, homeY] = toMap(home.lat, home.lon);
+const scMap = (only) => {
+  const shown = c.cities.filter((x) => !only || x.home || x.slug === only.slug);
+  const labelAt = { right: [16, 7, "start"], "right-high": [16, 2, "start"], "right-low": [14, 24, "start"], left: [-16, 7, "end"] };
+  const lines = shown.filter((x) => !x.home).map((x) => {
+    const [px, py] = toMap(x.lat, x.lon);
+    const bend = Math.hypot(px - homeX, py - homeY) * 0.22;
+    return `<path class="line" data-city="${x.slug}" pathLength="1" d="M${homeX} ${homeY}Q${Math.round((px + homeX) / 2)} ${Math.round((py + homeY) / 2 - bend)} ${px} ${py}"/>`;
+  }).join("");
+  const pins = shown.map((x) => {
+    const [px, py] = toMap(x.lat, x.lon);
+    const [dx, dy, anchor] = labelAt[x.label] ?? labelAt.right;
+    const inner = `<circle class="hit" cx="${px}" cy="${py}" r="20"/><circle class="dot" cx="${px}" cy="${py}" r="${x.home ? 10 : 6}"/><text x="${px + dx}" y="${py + dy}" text-anchor="${anchor}">${esc(x.name)}</text>`;
+    const cls = `pin${x.home ? " pin-home" : ""}${only && x.slug === only.slug ? " pin-here" : ""}`;
+    return only ? `<g class="${cls}">${inner}</g>` : `<a class="${cls}" data-city="${x.slug}" href="/${x.slug}/" tabindex="-1">${inner}</a>`;
+  }).join("");
+  return `<svg class="map${only ? " map-one" : ""}" viewBox="0 0 ${mapWidth + 80} ${mapHeight + 10}" aria-hidden="true" focusable="false">
+<path class="land" d="${outline}"/><path class="counties" d="${counties}"/>${lines}${pins}</svg>`;
+};
+
+// ---------- Prices ----------
 // Price anchor: only shown once the real monthly price is filled in and is below the
 // national DPC average (about $98.64 a month, State of DPC 2026 survey).
 const monthly = Number(String($.individualMonthly).replace(/[^0-9.]/g, ""));
 const belowAverage = ready($.individualMonthly) && monthly > 0 && monthly < 98;
+const priceRow = (name, price, unit, note, action) => `<li><div class="price-head"><h3>${esc(name)}</h3><p class="price"><b>${esc(price)}</b>${unit ? ` ${esc(unit)}` : ""}</p></div><p>${esc(note)}</p>${action}</li>`;
+const join = (text, href) => `<a class="link" href="${href}" data-track="join_membership">${esc(text)}</a>`;
 const pricingSection = `<section id="pricing" class="section"><div class="wrap">
-<h2 class="center">Try Dr. Clarke for less. Stay because it works.</h2>
-<p class="lead center" style="max-width:640px;margin:12px auto 0">${M("Your first visit and first month are discounted, so it's easy to see if Kinora is right for you.", "Your first visit is discounted, so it's easy to see if Kinora is right for you. Every visit is by phone or in person.")}</p>
-<div class="offer"><div><strong>New patient offer:</strong> your first visit is ${esc($.firstVisit)} <s>${esc($.regularVisit)}</s></div>
-<a class="btn btn-cta" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} visit</a></div>
-<div class="grid">
-<div class="card price"><h3>First visit</h3><div><span class="amt">${esc($.firstVisit)}</span> <span class="small">one time</span></div>
-<div class="then">Then ${esc($.regularVisit)} per visit${M(", or join below", "")}</div>
-<p class="muted">Meet Dr. Clarke, talk through your health, and leave with a plan.</p>
-<a class="btn btn-green" href="${L.firstVisit}" data-track="book_first_visit">Book my first visit</a></div>
-${M(`<div class="card price best"><span class="badge">Most popular</span><h3>Individual membership</h3><div><span class="amt">${esc($.individualFirstMonth)}</span> <span class="small">first month</span></div>
-<div class="then">Then ${esc($.individualMonthly)} / month</div>
-<p class="muted">Unlimited visits, direct texting with Dr. Clarke, minor procedures included.</p>
-<a class="btn btn-cta" href="${L.joinIndividual}" data-track="join_membership">Join as an individual</a></div>
-<div class="card price"><h3>Family membership</h3><div><span class="amt">${esc($.familyFirstMonth)}</span> <span class="small">first month</span></div>
-<div class="then">Then ${esc($.familyMonthly)} / month</div>
-<p class="muted">Two adults plus kids under 18, all with the same doctor.</p>
-<a class="btn btn-green" href="${L.joinFamily}" data-track="join_membership">Join as a family</a></div>`, `<div class="card price best"><span class="badge">After your first visit</span><h3>Every visit after</h3><div><span class="amt">${esc($.regularVisit)}</span> <span class="small">per visit</span></div>
-<div class="then">By phone or in person</div>
-<p class="muted">Same doctor every time. No insurance, no copays, no surprise bills.</p>
-<a class="btn btn-cta" href="${L.firstVisit}" data-track="book_visit">Book a visit</a></div>
-<div class="card price"><h3>Monthly membership</h3><div><span class="amt" style="font-size:32px">Coming soon</span></div>
-<div class="then">Unlimited visits for one monthly fee</div>
-<p class="muted">Want to be first to hear when it opens? Ask Dr. Clarke at your visit, or give us a call.</p>
-<a class="btn btn-green" href="${P.phoneLink}" data-track="call">Call ${esc(P.phone)}</a></div>`)}
-</div>
-${belowAverage ? `<p class="center muted" style="margin-top:24px">That's less than the national average for direct primary care, about $99 a month.</p>` : ""}
-${M(`<p class="center small" style="margin-top:12px;max-width:720px;margin-inline:auto">Not covered by membership: emergency room visits, hospital stays, specialist visits and prescriptions.</p>`, "")}
+<h2>What a visit costs</h2>
+<div class="prices">
+<div class="first-visit"><h3>First visit</h3>
+<p class="price"><b>${esc($.firstVisit)}</b> <span>instead of ${esc($.regularVisit)}</span></p>
+<p>Meet Dr. Clarke, talk through your health, and leave with a plan.</p>
+${book("Book your first visit", { style: "light" })}</div>
+<ul class="price-list">
+${priceRow("Every visit after", $.regularVisit, "a visit", "The same doctor each time, by phone or in person. No copays and no surprise bills.", `<a class="link" href="${L.firstVisit}" data-track="book_visit">Book a visit</a>`)}
+${M(
+  priceRow("Individual membership", $.individualMonthly, "a month", `Your first month is ${$.individualFirstMonth}. Unlimited visits, direct texting with Dr. Clarke, minor procedures included.`, join("Join as an individual", L.joinIndividual)) +
+  priceRow("Family membership", $.familyMonthly, "a month", `Your first month is ${$.familyFirstMonth}. Two adults plus kids under 18, all with the same doctor.`, join("Join as a family", L.joinFamily)),
+  priceRow("Monthly membership", "Coming soon", "", "Unlimited visits for one monthly fee. Call us to hear when it opens.", call()))}
+</ul></div>
+${belowAverage ? `<p class="note">The individual price is below the national average for direct primary care, about $99 a month.</p>` : ""}
+${M(`<p class="note">Not covered by membership: emergency room visits, hospital stays, specialist visits and prescriptions.</p>`, "")}
 </div></section>`;
 
 const realReviews = c.reviews.filter((r) => ready(r.quote) && ready(r.name));
-const reviewsSection = (title) => !realReviews.length ? "" : `<section class="section" style="padding-top:40px"><div class="wrap">
-<h2 style="margin-bottom:32px">${esc(title)}</h2>
-<div class="grid">${realReviews.map((r) => `<figure class="card" style="margin:0"><blockquote>"${esc(r.quote)}"</blockquote><figcaption class="small">${esc(r.name)}${ready(r.city) ? ", " + esc(r.city) : ""}</figcaption></figure>`).join("")}</div>
+const reviewsSection = (title) => !realReviews.length ? "" : `<section class="section"><div class="wrap">
+<h2>${esc(title)}</h2>
+<div class="reviews">${realReviews.map((r) => `<figure><blockquote>"${esc(r.quote)}"</blockquote><figcaption>${esc(r.name)}${ready(r.city) ? ", " + esc(r.city) : ""}</figcaption></figure>`).join("")}</div>
+${ready(P.googleRating) ? `<p class="note">${esc(P.googleRating)}</p>` : ""}
 </div></section>`;
 
-const faqSection = `<section id="faq" class="section" style="padding-top:40px"><div class="wrap" style="max-width:860px">
-<h2 style="margin-bottom:24px">Questions, answered</h2>
+const faqSection = `<section id="faq" class="section"><div class="wrap split split-narrow">
+<h2>Questions people ask first</h2>
+<div class="faq">
 ${c.faq.filter((f) => ready(f.q) && ready(f.a) && (memberReady || !f.membership)).map((f, i) => `<details${i === 0 ? " open" : ""}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("\n")}
+</div>
 </div></section>`;
 
-const finalCta = (line) => `<section class="final"><div class="wrap section" style="max-width:1000px">
-<h2>${esc(line)}</h2>
-<p class="lead muted" style="margin:16px 0 32px">First visit ${esc($.firstVisit)}. ${M("Membership from " + esc($.individualMonthly) + " a month.", "Then " + esc($.regularVisit) + " per visit.")}</p>
-<a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a>
+const howSection = `<section id="how" class="section"><div class="wrap split">
+<figure class="room"><img src="/assets/exam-room.jpg" alt="Exam room at the Kinora office in Columbia" width="900" height="900" loading="lazy"><figcaption>The exam room at our Columbia office</figcaption></figure>
+<div><h2>By phone or in person, you choose</h2>
+<ol class="steps">
+${M(`<li><h3>Pick your plan</h3><p>Individual or family, one monthly price.</p></li>
+<li><h3>Enroll online</h3><p>A short secure form. No insurance paperwork.</p></li>
+<li><h3>Meet your doctor</h3><p>Book your first visit and get Dr. Clarke's direct line.</p></li>`, `<li><h3>Pick a time online</h3><p>Booking is on Zocdoc. There is no insurance paperwork.</p></li>
+<li><h3>Talk by phone, or come in</h3><p>Dr. Clarke calls you at home, or you visit him in downtown Columbia.</p></li>
+<li><h3>Keep the same doctor</h3><p>Book again whenever you need him. You see Dr. Clarke every time.</p></li>`)}
+</ol></div>
 </div></section>`;
 
-const cityCards = c.cities.map((x) => `<a class="city${x.home ? " home" : ""}" href="/${x.slug}/"><b>${esc(x.name)}</b><span>${esc(x.home ? "Home office" : x.region)}</span></a>`).join("\n");
+const care = [
+  ["Same-day or next-day visits", "When you're sick, you're seen today or tomorrow, not weeks from now."],
+  ["Urgent care", "Sudden illness and injuries get priority scheduling, without the ER bill."],
+  M(["Text your doctor", "Reach Dr. Clarke by secure message or phone. There is no call center."], ["Talk to your doctor", "Your visit is with Dr. Clarke himself, by phone or in person. There is no call center."]),
+  M(["Minor procedures", "Joint injections and minor stitches are part of your membership."], ["Minor procedures", "Joint injections and minor stitches, done at our Columbia office."]),
+  ["Referrals and imaging", "We coordinate specialists and tests so you don't have to."],
+];
 
 // ---------- Homepage ----------
 out("index.html", `${head(
@@ -147,80 +216,37 @@ out("index.html", `${head(
 )}
 <body data-city="statewide">
 ${header}
-<main>
-<section class="hero"><div class="wrap row">
-<div>
-<div class="hero-byline"><img src="/assets/dr-clarke.jpg" alt="" width="48" height="48"><span><b>Dr. Marlon Clarke, MD</b><br>Your doctor at Kinora</span></div>
-<span class="pill">Direct primary care for all of South Carolina</span>
-<h1>${M("Your own doctor. Text them anytime. One flat monthly fee.", "Your own doctor. By phone or in person. No insurance needed.")}</h1>
-<p class="lead">${M("Dr. Marlon Clarke gives his members same-day visits, his direct number, and no surprise bills.", "Dr. Marlon Clarke sees his patients by phone or in person, with upfront prices and no surprise bills.")} No insurance required. Patients from Greenville to Charleston already trust him.</p>
-<div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Book your first visit for ${esc($.firstVisit)}</a><a href="#how" style="font-weight:600">How it works</a></div>
-<p class="small" style="margin-top:16px">No insurance needed. Book online in minutes, or call ${esc(P.phone)}.</p>
-</div>
-<div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="701" fetchpriority="high">
-${M(`<div class="msg" aria-hidden="true"><div class="small">Example member message</div><div class="bubble">Saw your labs, everything looks good. Swing by at 4 if you want to talk through it.</div></div>`, "")}</div>
+<main id="main">
+${hero({
+  title: "Your own doctor, anywhere in South Carolina",
+  text: M(`See Dr. Clarke by phone, by text or in Columbia for one flat monthly fee. First visit ${$.firstVisit}, no insurance needed.`, `See Dr. Clarke by phone, or in person in Columbia. Your first visit is ${$.firstVisit}, and you don't need insurance.`),
+  action: "Book your first visit",
+})}
+
+<section class="story"><div class="wrap">
+<p class="statement">In the ICU, Dr. Clarke saw what happens when small problems go untreated.</p>
+<p class="lead">He founded Kinora so patients could reach a doctor early, easily, and without insurance getting in the way. You pay us, not an insurance company, so his time goes to you.</p>
 </div></section>
 
-<section class="trust"><div class="wrap"><span>Led by ${esc(P.doctor)}, former ICU physician</span><span>Open Mon to Fri 9 to 6, Sat 9 to 2</span><span>In person in Columbia, virtual statewide</span>${ready(P.googleRating) ? `<span>${esc(P.googleRating)}</span>` : ""}</div></section>
+${howSection}
 
-<section class="section"><div class="wrap row">
-<img class="photo" src="/assets/exam-room.jpg" alt="Kinora exam room in Columbia" style="aspect-ratio:1/1;max-width:460px" loading="lazy">
-<div><div class="eyebrow">Meet your doctor</div>
-<h2 style="margin:10px 0 16px">${esc(P.doctor)}</h2>
-<p class="lead" style="margin-bottom:16px">In the ICU, Dr. Clarke saw what happens when small problems go untreated. He founded Kinora so patients could reach a doctor early, easily, and without insurance getting in the way.</p>
-<p class="lead">When you choose Kinora, he's your doctor. Not a rotating cast.</p></div>
+<section id="cities" class="cities"><div class="wrap">
+<div class="cities-text"><h2>Dr. Clarke’s patients live all over the state</h2>
+<p class="lead">See him by phone from home, or at the office in Columbia. Find your city.</p>
+<ul class="city-list">${c.cities.map((x) => `<li><a href="/${x.slug}/" data-city="${x.slug}">${esc(x.name)}</a></li>`).join("")}</ul>
+<p class="note">Not on the list? <a href="#pricing">Anyone in South Carolina can be a patient.</a></p></div>
+${scMap()}
 </div></section>
 
-<section id="benefits" class="section" style="padding-top:40px"><div class="wrap">
-<h2 style="max-width:760px">Healthcare that works on your schedule, not the system's.</h2>
-<p class="lead" style="margin:12px 0 44px">${M("One membership covers the care most people need all year.", "One doctor who knows you, at an upfront price.")}</p>
-<div class="grid">
-<div class="card"><h3>Same-day or next-day visits</h3><p class="muted">Sick today? Get seen today. No waiting weeks for an opening.</p></div>
-${M(`<div class="card"><h3>Text your doctor directly</h3><p class="muted">Reach Dr. Clarke by secure message or phone. No call centers, no runaround.</p></div>`, `<div class="card"><h3>Talk to your doctor directly</h3><p class="muted">Visits with Dr. Clarke by phone or in person. No call centers, no runaround.</p></div>`)}
-${M(`<div class="card"><h3>Unlimited office visits</h3><p class="muted">Come in as often as you need. No copays, no per-visit bills.</p></div>`, `<div class="card"><h3>Upfront prices</h3><p class="muted">${esc($.firstVisit)} for your first visit, then ${esc($.regularVisit)} a visit. No copays, no surprise bills.</p></div>`)}
-<div class="card"><h3>Urgent care without the ER bill</h3><p class="muted">Priority scheduling for sudden illness and injuries.</p></div>
-${M(`<div class="card"><h3>Minor procedures included</h3><p class="muted">Joint injections and minor stitches are part of your membership.</p></div>`, `<div class="card"><h3>Minor procedures in office</h3><p class="muted">Joint injections and minor stitches at our Columbia office.</p></div>`)}
-<div class="card"><h3>Referrals and imaging handled</h3><p class="muted">We coordinate specialists and tests so you don't have to.</p></div>
-</div></div></section>
-
-<section><div class="wrap"><div class="dark row" style="gap:40px">
-<div style="flex:1 1 300px"><h2 style="font-size:38px;margin-bottom:12px">${M("The difference a membership makes", "The difference your own doctor makes")}</h2><p class="muted">You pay us, not an insurance company, so your doctor's time goes to you.</p></div>
-<div class="table-box" style="flex:2 1 520px"><table class="compare">
-<thead><tr><th></th><th>Typical clinic</th><th class="us">Kinora</th></tr></thead>
-<tbody>
-<tr><td>Getting an appointment</td><td>Often weeks out</td><td>Same or next day</td></tr>
-<tr><td>Time with your doctor</td><td>Rushed</td><td>Unhurried visits</td></tr>
-<tr><td>Reaching your doctor</td><td>Phone tree, voicemail</td><td>${M("Text or call directly", "Call your own doctor")}</td></tr>
-<tr><td>What you pay</td><td>Copays and surprise bills</td><td>${M("One flat monthly fee", "One upfront price")}</td></tr>
-</tbody></table></div>
-</div></div></section>
+<section id="benefits" class="section"><div class="wrap split split-narrow">
+<h2>What Dr. Clarke can help with</h2>
+<dl class="care">${care.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
+</div></section>
 
 ${pricingSection}
-
-<section id="how" style="background:#fff;border-block:1px solid var(--line)"><div class="wrap section">
-<h2 style="margin-bottom:40px">${M("Join in three steps", "How it works")}</h2>
-<div class="grid">
-${M(`<div><div class="step-n">1</div><h3>Pick your plan</h3><p class="muted">Individual or family, one monthly price.</p></div>
-<div><div class="step-n">2</div><h3>Enroll online</h3><p class="muted">A short secure form. No insurance paperwork.</p></div>
-<div><div class="step-n">3</div><h3>Meet your doctor</h3><p class="muted">Book your first visit and get Dr. Clarke's direct line.</p></div>`, `<div><div class="step-n">1</div><h3>Book online</h3><p class="muted">Pick a time for your ${esc($.firstVisit)} first visit. No insurance paperwork.</p></div>
-<div><div class="step-n">2</div><h3>Talk by phone or come in</h3><p class="muted">Dr. Clarke calls you, or you visit our Columbia office.</p></div>
-<div><div class="step-n">3</div><h3>Keep your doctor</h3><p class="muted">Book again whenever you need him, at ${esc($.regularVisit)} a visit.</p></div>`)}
-</div></div></section>
-
-<section id="cities" class="cities"><div class="wrap section">
-<div class="row" style="align-items:flex-end;gap:24px 48px">
-<div style="flex:1 1 520px"><div class="eyebrow">One doctor, the whole state</div>
-<h2 style="margin:10px 0 12px">Dr. Clarke's patients live all over South Carolina</h2>
-<p class="lead">From the Upstate to the Lowcountry, ${M("members", "patients")} see him in person in Columbia or by phone from home. Find your city.</p></div>
-${ready(c.stats.citiesServed) && ready(c.stats.members) ? `<div class="stats" style="flex:0 1 auto"><div><div class="n">${esc(c.stats.citiesServed)}</div><div class="muted">SC cities served</div></div><div><div class="n">${esc(c.stats.members)}</div><div class="muted">members statewide</div></div></div>` : ""}
-</div>
-<div class="city-grid">${cityCards}</div>
-<p style="margin-top:28px" class="muted">Don't see your town? <a href="#pricing" style="font-weight:600">You can still join from anywhere in SC.</a></p>
-</div></section>
-
-${reviewsSection("What members say")}
+${reviewsSection(M("What members say", "What patients say"))}
 ${faqSection}
-${finalCta("Get a doctor who knows your name.")}
+${closing("Get a doctor who knows your name")}
 </main>
 ${footer}`);
 
@@ -234,75 +260,86 @@ for (const city of c.cities) {
   )}
 <body data-city="${esc(city.slug)}">
 ${headerFor(true)}
-<main>
-<section class="hero"><div class="wrap row">
-<div>
-<div class="hero-byline"><img src="/assets/dr-clarke.jpg" alt="" width="48" height="48"><span><b>Dr. Marlon Clarke, MD</b><br>Your doctor at Kinora</span></div>
-<span class="pill">For ${esc(city.nearby)}</span>
-<h1>${esc(city.name)}, meet your new doctor. Your first visit is ${esc($.firstVisit)}.</h1>
-<p class="lead">Dr. Marlon Clarke already cares for patients across the ${esc(city.region)}. ${far ? "Talk with him by phone from home" : "See him in our downtown office or talk by phone"}, and ${M("pay one flat monthly fee after your first visit", "pay " + esc($.regularVisit) + " a visit after your first")}.</p>
-<div class="cta-row"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_first_visit">Claim my ${esc($.firstVisit)} first visit</a><a href="${P.phoneLink}" data-track="call" style="font-weight:600">or call ${esc(P.phone)}</a></div>
-<p class="small" style="margin-top:16px">No insurance needed.</p>
-</div>
-<div class="hero-photo"><img class="photo" src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke" width="704" height="701" fetchpriority="high"></div>
-</div></section>
+<main id="main">
+${hero({
+  title: far ? `Your own doctor, by phone from ${city.name}` : "Your own doctor in downtown Columbia",
+  text: far ? `Dr. Clarke cares for patients in ${city.nearby}. Your first visit is ${$.firstVisit}, and you don't need insurance.` : `See Dr. Clarke at the office or talk by phone. Your first visit is ${$.firstVisit}, and you don't need insurance.`,
+  action: "Book your first visit",
+})}
 
-<section class="trust"><div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;padding-block:56px">
-<div><h3>${far ? "Care without the drive" : "Right downtown"}</h3><p class="muted">${far ? "Most visits happen by phone from home. Come to Columbia only when you want to." : "Our office is at " + esc(P.address) + ", open six days a week."}</p></div>
-<div><h3>A doctor who answers</h3><p class="muted">Message Dr. Clarke directly, not a call center.</p></div>
-${M(`<div><h3>One flat fee</h3><p class="muted">After your first visit, membership is ${esc($.individualMonthly)} a month, with your first month at ${esc($.individualFirstMonth)}.</p></div>`, `<div><h3>Upfront prices</h3><p class="muted">Your first visit is ${esc($.firstVisit)}, then ${esc($.regularVisit)} a visit. No insurance needed.</p></div>`)}
-</div></section>
-${far ? "" : `<section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:24px">Our downtown Columbia office</h2>
-<div class="gallery"><img class="photo" src="/assets/exam-room.jpg" alt="Exam room at Kinora's Columbia office" loading="lazy"><img class="photo" src="/assets/office-1.jpg" alt="Inside Kinora's Columbia office" loading="lazy"><img class="photo" src="/assets/office-2.jpg" alt="Inside Kinora's Columbia office" loading="lazy"></div></div></section>`}
+${far ? `<section class="cities cities-one"><div class="wrap">
+<div class="cities-text"><h2>You stay in ${esc(city.name)}. He calls you.</h2>
+<p class="lead">Most visits happen by phone from home. Come to the Columbia office only when you want to.</p></div>
+${scMap(city)}
+</div></section>` : `<section class="section"><div class="wrap">
+<h2>The office on Assembly Street</h2>
+<div class="office-photos"><img src="/assets/exam-room.jpg" alt="Exam room with an exam table and wood floor" width="900" height="900" loading="lazy"><img src="/assets/office-1.jpg" alt="Treatment room with a StemWave machine" width="800" height="800" loading="lazy"></div>
+<p class="lead">${esc(P.address)}. Open six days a week. <a href="${directions}">Get directions</a></p>
+</div></section>`}
 
+${far ? howSection : ""}
 ${pricingSection}
-${reviewsSection(`What members near ${city.name} say`)}
+${reviewsSection(`What ${M("members", "patients")} near ${city.name} say`)}
 ${faqSection}
-${finalCta("Your first visit is " + $.firstVisit + ". Your doctor is " + M("a text away.", "a phone call away."))}
+${closing(far ? "Your doctor is a phone call away" : "Get a doctor who knows your name")}
 </main>
-${footer}`);
+${footerFor(true)}`);
 }
 
 // ---------- Shop (Shopify Buy Button) ----------
-const S = c.shop;
-const shopReady = S.shopifyDomain && S.shopifyStorefrontToken && S.collectionId;
-out("shop/index.html", `${head("Shop | Kinora Medical Group", S.intro, "/shop/")}
+out("shop/index.html", `${head("Shop | Kinora Medical Group", S.intro, "/shop/", { noindex: !shopReady })}
 <body data-city="statewide">
 ${header}
-<main class="section"><div class="wrap">
-<div class="eyebrow">Kinora shop</div>
-<h1 style="margin:10px 0 12px">Shop</h1>
-<p class="lead" style="margin-bottom:40px">${esc(S.intro)}</p>
-${shopReady ? `<div id="shopify-collection"></div>
+<main id="main">
+<section class="section plain"><div class="wrap">
+${shopReady ? `<h1>Shop</h1>
+<p class="lead">${esc(S.intro)}</p>
+<div id="shopify-collection"></div>
 <script src="https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js"></script>
 <script>
 ShopifyBuy.UI.onReady(ShopifyBuy.buildClient({ domain: ${JSON.stringify(S.shopifyDomain)}, storefrontAccessToken: ${JSON.stringify(S.shopifyStorefrontToken)} }))
   .then(function (ui) { ui.createComponent("collection", { id: ${JSON.stringify(S.collectionId)}, node: document.getElementById("shopify-collection"),
-    options: { product: { styles: { button: { "background-color": "#1D7674", "border-radius": "999px" } } } } }); });
-</script>` : `<div class="card shop-slot"><p class="muted">Products will appear here once the Shopify store is connected.<br>(Add the Shopify domain, Storefront token and collection ID in content.json.)</p></div>`}
-</div></main>
+    options: { product: { styles: { button: { "background-color": "#1D7674", "border-radius": "10px" } } } } }); });
+</script>` : `<h1>The shop isn’t open yet</h1>
+<p class="lead">Products recommended by Dr. Clarke will be sold here. Until then, you can book a visit or call the office.</p>
+<div class="actions">${book("Book your first visit")}${call()}</div>`}
+</div></section>
+</main>
 ${footer}`);
 
 // ---------- StemWave ----------
+const SW = c.stemwave;
 out("stemwave/index.html", `${head("StemWave pain therapy in Columbia, SC | Kinora Medical Group", "Non-invasive shockwave therapy for chronic pain, plantar fasciitis, tendonitis and joint pain.", "/stemwave/")}
 <body data-city="statewide">
 ${header}
-<main class="section"><div class="wrap" style="max-width:900px">
-<div class="eyebrow">StemWave therapy</div>
-<h1 style="margin:10px 0 16px">Relief for chronic pain, without surgery or injections.</h1>
-<p class="lead" style="margin-bottom:32px">StemWave uses gentle acoustic shockwaves to increase blood flow and help damaged tissue repair itself. It's used for heel pain and plantar fasciitis, knee and shoulder pain, tendonitis, and overuse injuries.</p>
-<div class="grid">
-<div class="card price"><h3>Single session</h3><div class="amt">$175</div><p class="muted">Try it on a minor injury.</p></div>
-<div class="card price best"><span class="badge">Best value</span><h3>Recovery starter</h3><div class="amt">$470</div><p class="muted">3 sessions to kickstart healing.</p></div>
-<div class="card price"><h3>Deep healing</h3><div class="amt">$1,600</div><p class="muted">10 sessions for long-term chronic pain.</p></div>
+<main id="main">
+<section class="hero hero-room"><div class="wrap">
+<div class="hero-text">
+<h1>Relief for chronic pain, without surgery or injections</h1>
+<p class="lead">StemWave uses gentle acoustic shockwaves to increase blood flow and help damaged tissue repair itself.</p>
+<div class="actions">${book("Book a StemWave consult", { track: "book_stemwave" })}${call()}</div>
 </div>
-<p class="muted" style="margin-top:20px">Members save: $155 per session or $1,450 for 10.</p>
-<div class="cta-row" style="margin-top:32px"><a class="btn btn-cta btn-lg" href="${L.firstVisit}" data-track="book_stemwave">Book a StemWave consult</a><a href="${P.phoneLink}" data-track="call" style="font-weight:600">Call ${esc(P.phone)}</a></div>
-</div></main>
+<figure class="hero-photo"><img src="/assets/office-1.jpg" alt="StemWave machine beside the exam table at the Kinora office" width="800" height="800" fetchpriority="high">
+<figcaption><b>The StemWave machine</b><span>At our Columbia office</span></figcaption></figure>
+</div></section>
+<section class="section"><div class="wrap split split-narrow">
+<h2>What it’s used for</h2>
+<ul class="uses"><li>Heel pain and plantar fasciitis</li><li>Knee and shoulder pain</li><li>Tendonitis</li><li>Overuse injuries</li></ul>
+</div></section>
+<section class="section"><div class="wrap split split-narrow">
+<h2>What it costs</h2>
+<div><ul class="price-list">${SW.prices.map((x) => `<li><div class="price-head"><h3>${esc(x.name)}</h3><p class="price"><b>${esc(x.price)}</b></p></div><p>${esc(x.note)}</p></li>`).join("")}</ul>
+${M(`<p class="note">${esc(SW.memberNote)}</p>`, "")}</div>
+</div></section>
+<section class="visit" id="visit"><div class="wrap split">
+<div><h2>Ask Dr. Clarke if it fits your pain</h2><div class="actions">${book("Book a StemWave consult", { style: "light", track: "book_stemwave" })}${call()}</div></div>
+<dl class="facts"><div><dt>Office</dt><dd>${esc(P.address)}<br><a href="${directions}">Get directions</a></dd></div><div><dt>Hours</dt><dd>${esc(P.hoursWeekday)}<br>${esc(P.hoursSaturday)}</dd></div></dl>
+</div></section>
+</main>
 ${footer}`);
 
 // ---------- 404 ----------
-out("404.html", `${head("Page not found | Kinora Medical Group", "Page not found", "/404")}
-<body>${header}<main class="section center"><div class="wrap"><h1>We couldn't find that page.</h1><p class="lead" style="margin:16px 0 32px">It may have moved when we updated our site.</p><a class="btn btn-cta" href="/">Go to the homepage</a></div></main>${footer}`);
+out("404.html", `${head("Page not found | Kinora Medical Group", "Page not found", "/404", { noindex: true })}
+<body data-city="statewide">${header}<main id="main"><section class="section plain"><div class="wrap"><h1>We couldn’t find that page</h1><p class="lead">It may have moved when we updated our site.</p><div class="actions"><a class="btn btn-primary" href="/">Go to the homepage</a>${call()}</div></div></section></main>${footer}`);
 
 console.log("Built", 4 + c.cities.length, "pages into ./public");

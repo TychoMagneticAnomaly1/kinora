@@ -34,73 +34,109 @@
       "slug": "columbia",
       "region": "Midlands",
       "home": true,
-      "nearby": "Columbia, Lexington and Irmo"
+      "nearby": "Columbia, Lexington and Irmo",
+      "lat": 34.0007,
+      "lon": -81.0348,
+      "label": "right"
     },
     {
       "name": "Charleston",
       "slug": "charleston",
       "region": "Lowcountry",
-      "nearby": "Charleston, Mount Pleasant and Summerville"
+      "nearby": "Charleston, Mount Pleasant and Summerville",
+      "lat": 32.7765,
+      "lon": -79.9311,
+      "label": "right-low"
     },
     {
       "name": "Greenville",
       "slug": "greenville",
       "region": "Upstate",
-      "nearby": "Greenville, Greer and Simpsonville"
+      "nearby": "Greenville, Greer and Simpsonville",
+      "lat": 34.8526,
+      "lon": -82.394,
+      "label": "left"
     },
     {
       "name": "Myrtle Beach",
       "slug": "myrtle-beach",
       "region": "Grand Strand",
-      "nearby": "Myrtle Beach, Conway and Surfside"
+      "nearby": "Myrtle Beach, Conway and Surfside",
+      "lat": 33.6891,
+      "lon": -78.8867,
+      "label": "right"
     },
     {
       "name": "Rock Hill",
       "slug": "rock-hill",
       "region": "York County",
-      "nearby": "Rock Hill, Fort Mill and Tega Cay"
+      "nearby": "Rock Hill, Fort Mill and Tega Cay",
+      "lat": 34.9249,
+      "lon": -81.0251,
+      "label": "right"
     },
     {
       "name": "Spartanburg",
       "slug": "spartanburg",
       "region": "Upstate",
-      "nearby": "Spartanburg, Boiling Springs and Duncan"
+      "nearby": "Spartanburg, Boiling Springs and Duncan",
+      "lat": 34.9496,
+      "lon": -81.932,
+      "label": "right"
     },
     {
       "name": "Summerville",
       "slug": "summerville",
       "region": "Lowcountry",
-      "nearby": "Summerville, Goose Creek and Ladson"
+      "nearby": "Summerville, Goose Creek and Ladson",
+      "lat": 33.0185,
+      "lon": -80.1757,
+      "label": "left"
     },
     {
       "name": "Mount Pleasant",
       "slug": "mount-pleasant",
       "region": "Lowcountry",
-      "nearby": "Mount Pleasant, Daniel Island and Isle of Palms"
+      "nearby": "Mount Pleasant, Daniel Island and Isle of Palms",
+      "lat": 32.8323,
+      "lon": -79.8284,
+      "label": "right-high"
     },
     {
       "name": "Florence",
       "slug": "florence",
       "region": "Pee Dee",
-      "nearby": "Florence, Darlington and Hartsville"
+      "nearby": "Florence, Darlington and Hartsville",
+      "lat": 34.1954,
+      "lon": -79.7626,
+      "label": "right"
     },
     {
       "name": "Aiken",
       "slug": "aiken",
       "region": "Midlands",
-      "nearby": "Aiken, North Augusta and Graniteville"
+      "nearby": "Aiken, North Augusta and Graniteville",
+      "lat": 33.5604,
+      "lon": -81.7196,
+      "label": "right"
     },
     {
       "name": "Lexington",
       "slug": "lexington",
       "region": "Midlands",
-      "nearby": "Lexington, West Columbia and Chapin"
+      "nearby": "Lexington, West Columbia and Chapin",
+      "lat": 33.9815,
+      "lon": -81.2362,
+      "label": "left"
     },
     {
       "name": "Hilton Head",
       "slug": "hilton-head",
       "region": "Lowcountry",
-      "nearby": "Hilton Head, Bluffton and Beaufort"
+      "nearby": "Hilton Head, Bluffton and Beaufort",
+      "lat": 32.2163,
+      "lon": -80.7526,
+      "label": "right"
     }
   ],
   "reviews": [
@@ -152,5 +188,25 @@
     "shopifyDomain": "",
     "shopifyStorefrontToken": "",
     "collectionId": ""
+  },
+  "stemwave": {
+    "prices": [
+      {
+        "name": "Single session",
+        "price": "$175",
+        "note": "Try it on a minor injury."
+      },
+      {
+        "name": "3 sessions",
+        "price": "$470",
+        "note": "Recovery starter, to kickstart healing."
+      },
+      {
+        "name": "10 sessions",
+        "price": "$1,600",
+        "note": "Deep healing, for long-term chronic pain."
+      }
+    ],
+    "memberNote": "Members pay $155 per session, or $1,450 for 10."
   }
 }
