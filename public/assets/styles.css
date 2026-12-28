@@ -198,7 +198,7 @@ footer.site nav a{display:inline-flex;align-items:center;min-height:44px;text-de
 @media (max-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:0}
   .hero-photo{order:-1}
-  .hero-photo img{min-height:0;height:auto;max-height:none;aspect-ratio:4/3;object-position:50% 23%}
+  .hero-photo img{min-height:0;height:auto;max-height:none;aspect-ratio:4/3;object-position:50% 14%}
   .hero-room img{object-position:60% 70%}
   .hero-photo figcaption{position:static;padding:var(--space-2) var(--space-3) 0;border-radius:0;font-size:.9375rem}
   .hero-photo b{font-size:1rem}

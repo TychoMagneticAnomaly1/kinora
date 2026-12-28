@@ -46,6 +46,10 @@ const S = c.shop;
 // The Shop link appears in the menu only once a Shopify store is connected in content.json.
 const shopReady = Boolean(S.shopifyDomain && S.shopifyStorefrontToken && S.collectionId);
 const home = c.cities.find((x) => x.home);
+// Dr. Clarke's picture at the top of the homepage and city pages, and in shared links.
+// This one is AI-made. The real headshot is still in public/assets as dr-clarke.jpg (704 x 701);
+// to go back to it, change the file name, size and description here.
+const portrait = { file: "dr-clarke-coat.jpg", width: 1200, height: 1200, alt: "Dr. Marlon Clarke, smiling, in a white coat and navy scrubs with a stethoscope" };
 const directions = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(P.name + ", " + P.address);
 
 // ---------- Shared pieces ----------
@@ -60,7 +64,7 @@ ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" hr
 <meta name="theme-color" content="#13325A">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="https://www.kinoramedical.com/assets/dr-clarke.jpg">
+<meta property="og:image" content="https://www.kinoramedical.com/assets/${portrait.file}">
 <link rel="icon" href="/assets/logo.png">
 <link rel="preload" href="/assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css">
@@ -122,7 +126,7 @@ const hero = ({ title, text, action }) => `<section class="hero"><div class="wra
 <p class="lead">${esc(text)}</p>
 <div class="actions">${book(action)}${call()}</div>
 </div>
-<figure class="hero-photo"><img src="/assets/dr-clarke.jpg" alt="Dr. Marlon Clarke, smiling, in black scrubs with a stethoscope" width="704" height="701" fetchpriority="high">
+<figure class="hero-photo"><img src="/assets/${portrait.file}" alt="${portrait.alt}" width="${portrait.width}" height="${portrait.height}" fetchpriority="high">
 <figcaption><b>${esc(P.doctor)}</b><span>Former ICU physician, founder of Kinora</span></figcaption></figure>
 </div></section>`;
 
