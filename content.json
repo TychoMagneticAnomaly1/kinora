@@ -7,8 +7,15 @@
     "phoneLink": "tel:8039219124",
     "email": "[hello@kinoramedical.com]",
     "address": "126 S Assembly St, Columbia, SC 29201",
-    "hoursWeekday": "Mon to Fri 9:00 AM to 6:00 PM",
-    "hoursSaturday": "Saturday 9:00 AM to 2:00 PM",
+    "hours": [
+      { "day": "Monday", "open": 9, "close": 18 },
+      { "day": "Tuesday", "open": 9, "close": 18 },
+      { "day": "Wednesday", "open": 9, "close": 18 },
+      { "day": "Thursday", "open": 9, "close": 18 },
+      { "day": "Friday", "open": 9, "close": 18 },
+      { "day": "Saturday", "open": 9, "close": 14 },
+      { "day": "Sunday" }
+    ],
     "googleRating": "[4.9 stars, XX Google reviews]"
   },
   "links": {
@@ -168,10 +175,6 @@
     {
       "q": "I don't live in Columbia. Can I still be a patient?",
       "a": "Yes. Anyone in South Carolina can. Most visits happen by phone from home, and you can see Dr. Clarke in person at our Columbia office whenever you like."
-    },
-    {
-      "q": "Where do in-person visits happen?",
-      "a": "At our office at 126 S Assembly St in downtown Columbia, Monday to Saturday."
     },
     {
       "q": "What does the membership include?",
