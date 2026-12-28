@@ -32,3 +32,12 @@ Saving a change to this repository makes Cloudflare rebuild and publish the site
 ## Ad landing pages
 Each city has its own page, e.g. `/charleston/`. Point each city's ads at its page and add UTM tags,
 e.g. `https://www.kinoramedical.com/charleston/?utm_source=facebook&utm_campaign=charleston-winter`.
+
+## How the homepage works
+
+- **The sentence at the top** is two real dropdowns laid over big words. `public/assets/site.js` keeps the words, the photo and the small map in step. The choice is saved in the web address (`?city=charleston&visit=person`), so you can link to it.
+- **The cities it cycles through** on the homepage are in `data-rotate` in `build.mjs`. It stops as soon as someone touches the page.
+- **Opening hours** come from `practice.hours` in `content.json` (24-hour numbers, so 18 is 6 PM). A day without `open` shows as closed.
+- **The visit cost counter** uses `firstVisit` and `regularVisit` from `content.json`.
+- **City pages** use the same sections as the homepage, without the links to other cities.
+- Everything still reads correctly with JavaScript off, and nothing moves for people who turned motion off on their device.
