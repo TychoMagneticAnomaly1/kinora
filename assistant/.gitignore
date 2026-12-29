@@ -1,0 +1,3 @@
+node_modules/
+# Copied from ../content.json by "npm run sync-facts" before each deploy
+content.json

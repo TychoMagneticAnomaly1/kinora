@@ -1,0 +1,17 @@
+{
+  "name": "kinora-assistant",
+  "private": true,
+  "type": "module",
+  "description": "AI assistant that answers Kinora patients by text and email through Spruce and sends them to the Zocdoc booking link.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "try": "node try.mjs",
+    "test": "node --test",
+    "sync-facts": "node -e \"require('fs').copyFileSync('../content.json','content.json')\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "zod": "^4.6.7"
+  }
+}
